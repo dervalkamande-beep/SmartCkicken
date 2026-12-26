@@ -1,0 +1,48 @@
+/* Styles globaux propres à SmartChicken (Bootstrap fournit le reste) */
+:root {
+  --sc-orange: #e8772e;
+  --sc-vert: #2f6b3a;
+}
+/* ----- Header : bloc marque ----- */
+.sc-marque {
+  background: linear-gradient(90deg, var(--sc-orange), #f2a34a);
+}
+
+.sc-logo {
+  width: 64px;
+  height: 64px;
+}
+
+/* ----- Header : barre de navigation ----- */
+.sc-navbar {
+  background-color: var(--sc-vert);
+}
+
+.sc-navbar .nav-link {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.sc-navbar .nav-link:hover,
+.sc-navbar .nav-link.active {
+  color: #ffd27a;
+}
+
+/* ----- Produits ----- */
+.sc-produit-image {
+  height: 180px;
+  object-fit: cover;
+}
+
+.sc-prix {
+  color: var(--sc-orange);
+}
+
+/* ----- Footer ----- */
+.sc-footer a {
+  color: rgba(255, 255, 255, 0.75);
+  text-decoration: none;
+}
+
+.sc-footer a:hover {
+  color: #fff;
+}
