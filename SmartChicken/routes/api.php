@@ -28,6 +28,7 @@ Route::prefix('jwt')->group(function () {
     Route::middleware('auth:api')->group(function () {
         Route::get('me', [JwtAuthController::class, 'me']);
         Route::post('logout', [JwtAuthController::class, 'logout']);
+        Route::post('logout_all', [AuthController::class, 'logoutAll']);
     });
 });
 
@@ -39,6 +40,7 @@ Route::middleware('auth:sanctum,api')->group(function () {
 
     // Tout utilisateur connecté : ses commandes
     Route::apiResource('commandes', CommandeController::class)->only(['index', 'show', 'store']);
+    Route::patch('commandes/{commande}/annuler', [CommandeController::class, 'annuler']);
 
     // Gestion de la ferme
     Route::middleware('role:ADMIN,GERANT')->group(function () {

@@ -81,4 +81,12 @@ class AuthController extends Controller
 
         return response()->json(['message' => 'Déconnexion réussie.']);
     }
+
+    public function logoutAll(Request $request)
+    {
+        $request->user()->tokens()->delete();
+        return response()->json([
+            'message' => 'Deconnecté de tous les appareils'
+        ]);
+    }
 }

@@ -19,6 +19,8 @@ class CommandeController extends Controller
         $request->validate([
             'statut'   => ['nullable', Rule::in(['EN_COURS', 'LIVREE', 'ANNULEE'])],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+            'date_debut' => ['nullable', 'date'],
+            'date_fin' => ['nullable', 'date', Rule::when($request->filled('date_debut'), 'after_or_equal:date_debut')],
         ]);
         $user = $this->utilisateurCourant($request);
 
@@ -27,6 +29,8 @@ class CommandeController extends Controller
             ->withCount('lignes')
             ->when(! $user->aUnRole('ADMIN', 'GERANT'), fn ($q) => $q->where('id_user', $user->id_user))
             ->when($request->filled('statut'), fn ($q) => $q->where('statut_commande', $request->statut))
+            ->when($request->filled('date_debut'), fn ($q) => $q->whereDate('date_commande', '>=', $request->date_debut))
+            ->when($request->filled('date_fin'), fn ($q) => $q->whereDate('date_commande', '<=', $request->date_fin))
             ->orderByDesc('id_commande')
             ->paginate($request->integer('per_page', 20))
             ->withQueryString();
@@ -119,6 +123,29 @@ class CommandeController extends Controller
 
         return new CommandeResource($commande->load('user', 'lignes.produit'));
     }
+
+    public function annuler(Request $request, Commande $commande)
+    {
+        $this->verifierAcces($request, $commande);
+        if($commande->statut_commande !== 'EN_COURS')
+            {
+                return response()->json([
+                    'message' => 'Seule une commande en cours peut etre annulée'
+                ], 409);
+            }
+        DB::transaction(function () use ($commande) 
+        {
+            foreach ($commande->lignes as $ligne)
+                {
+                    Produit::whereKey($ligne->id_produit)->increment('quantite_produit', $ligne->quantite);
+                }
+                $commande->update(['statut_commande' => 'ANNULEE']);
+        });
+        return new CommandeResource($commande->load('user', 'lignes.produit'));
+    }
+
+
+
 
     private function verifierAcces(Request $request, Commande $commande): void
     {
