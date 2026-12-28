@@ -2,14 +2,15 @@
 
 namespace App\Models;
 
+use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-class User extends Authenticatable
-{
-    use HasApiTokens, HasFactory, Notifiable;
+    class User extends Authenticatable implements JWTSubject
+    {
+        use HasApiTokens, HasFactory, Notifiable;
 
     protected $table = 'user';
     protected $primaryKey = 'id_user';
@@ -70,4 +71,18 @@ class User extends Authenticatable
     {
         return $this->roles()->whereIn('label_role', $roles)->exists();
     }
-}
+
+    // ----- JWT -----
+    public function getJWTIdentifier()
+    {
+        return $this->getKey(); // id_user, placé dans le claim « sub »
+    }
+
+    public function getJWTCustomClaims(): array
+    {
+        return ['roles' => $this->nomsDesRoles()]; // visibles par le frontend sans requête supplémentaire
+    }
+
+    }
+    
+

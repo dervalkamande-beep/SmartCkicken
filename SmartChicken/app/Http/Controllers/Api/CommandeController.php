@@ -62,8 +62,8 @@ class CommandeController extends Controller
             $erreurs = [];
             foreach ($data['lignes'] as $i => $ligne) {
                 $produit = $produits[$ligne['id_produit']];
-                if ($produit->quantity_produit < $ligne['quantite']) {
-                    $erreurs["lignes.$i.quantite"] = "Stock insuffisant pour « {$produit->label_produit} » : {$produit->quantity_produit} disponible(s).";
+                if ($produit->quantite_produit < $ligne['quantite']) {
+                    $erreurs["lignes.$i.quantite"] = "Stock insuffisant pour « {$produit->label_produit} » : {$produit->quantite_produit} disponible(s).";
                 }
                 $total += $produit->prix_produit * $ligne['quantite']; // le prix vient de la base, jamais du client
             }
@@ -85,7 +85,7 @@ class CommandeController extends Controller
                     'quantite'      => $ligne['quantite'],
                     'prix_unitaire' => $produit->prix_produit,
                 ]);
-                $produit->decrement('quantity_produit', $ligne['quantite']);
+                $produit->decrement('quantite_produit', $ligne['quantite']);
             }
 
             return $commande;
@@ -111,7 +111,7 @@ class CommandeController extends Controller
         DB::transaction(function () use ($commande, $data) {
             if ($data['statut_commande'] === 'ANNULEE') { // on remet les produits en stock
                 foreach ($commande->lignes as $ligne) {
-                    Produit::whereKey($ligne->id_produit)->increment('quantity_produit', $ligne->quantite);
+                    Produit::whereKey($ligne->id_produit)->increment('quantite_produit', $ligne->quantite);
                 }
             }
             $commande->update(['statut_commande' => $data['statut_commande']]);

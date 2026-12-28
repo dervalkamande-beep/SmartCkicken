@@ -11,7 +11,7 @@ use Illuminate\Validation\Rule;
 class ProduitController extends Controller
 {
     private const TYPES = ['OEUF', 'POULET', 'NUTRITION', 'DECHET'];
-    private const TRIS = ['label_produit', 'prix_produit', 'quantity_produit', 'created_at'];
+    private const TRIS = ['label_produit', 'prix_produit', 'quantite_produit', 'created_at'];
 
     /** GET /api/produits?type=OEUF&id_bloc=2&q=poulet&prix_max=5000&en_stock=1&tri=prix_produit&ordre=desc&per_page=20 */
     public function index(Request $request)
@@ -34,7 +34,7 @@ class ProduitController extends Controller
             ->when($request->filled('q'), fn ($q) => $q->where('label_produit', 'like', '%'.$request->q.'%'))
             ->when($request->filled('prix_min'), fn ($q) => $q->where('prix_produit', '>=', $request->prix_min))
             ->when($request->filled('prix_max'), fn ($q) => $q->where('prix_produit', '<=', $request->prix_max))
-            ->when($request->boolean('en_stock'), fn ($q) => $q->where('quantity_produit', '>', 0))
+            ->when($request->boolean('en_stock'), fn ($q) => $q->where('quantite_produit', '>', 0))
             ->orderBy($request->input('tri', 'label_produit'), $request->input('ordre', 'asc'))
             ->paginate($request->integer('per_page', 20))
             ->withQueryString();
@@ -83,7 +83,7 @@ class ProduitController extends Controller
             'label_produit'       => ['required', 'string', 'max:50'],
             'description_produit' => ['required', 'string', 'max:1000'],
             'prix_produit'        => ['required', 'numeric', 'min:0', 'max:99999999'],
-            'quantity_produit'    => ['required', 'integer', 'min:0'],
+            'quantite_produit'    => ['required', 'integer', 'min:0'],
             'type_produit'        => ['required', Rule::in(self::TYPES)],
             'id_bloc'             => ['required', 'integer', 'exists:bloc,id_bloc'],
         ];

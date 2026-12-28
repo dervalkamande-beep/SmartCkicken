@@ -42,6 +42,10 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+        'api' => [
+            'driver' => 'jwt',      // fourni par php-open-source-saver/jwt-auth
+            'provider' => 'users',
+        ],
     ],
 
     /*
