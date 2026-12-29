@@ -2,44 +2,44 @@
 
 namespace Database\Factories;
 
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 /**
  * @extends Factory<User>
  */
 class UserFactory extends Factory
 {
-    /**
-     * The current password being used by the factory.
-     */
-    protected static ?string $password;
+    /** Haché une seule fois pour tous les utilisateurs : bcrypt est volontairement lent. */
+    protected static ?string $motDePasse = null;
 
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         return [
-            'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
-            'password' => static::$password ??= Hash::make('password'),
-            'remember_token' => Str::random(10),
+            'nom_user'      => fake()->lastName(),
+            'prenom_user'   => fake()->firstName(),
+            'email_user'    => fake()->unique()->safeEmail(),
+            'phone_user'    => fake()->unique()->numerify('6########'), // 9 chiffres, format camerounais
+            'sexe_user'     => fake()->randomElement(['M', 'F']),
+            'login_user'    => fake()->unique()->userName(),
+            'password_user' => static::$motDePasse ??= Hash::make('password123'),
+            'statut_user'   => 'ACTIF',
         ];
     }
 
-    /**
-     * Indicate that the model's email address should be unverified.
-     */
-    public function unverified(): static
+    public function suspendu(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
-        ]);
+        return $this->state(['statut_user' => 'SUSPENDU']);
+    }
+
+    /** User::factory()->avecRole('GERANT')->create() */
+    public function avecRole(string $libelle): static
+    {
+        return $this->afterCreating(function (User $user) use ($libelle) {
+            $role = Role::firstOrCreate(['label_role' => $libelle]);
+            $user->roles()->attach($role->id_role);
+        });
     }
 }
