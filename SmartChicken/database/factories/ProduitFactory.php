@@ -38,7 +38,7 @@ class ProduitFactory extends Factory
 
     public function enRupture(): static
     {
-        return $this->state(['quantity_produit' => 0]);
+        return $this->state(['quantite_produit' => 0]);
     }
 
     public function deType(string $type): static

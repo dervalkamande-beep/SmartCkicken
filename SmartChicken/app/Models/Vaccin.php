@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Vaccin extends Model
 {
+    use HasFactory;
+    
     protected $table = 'vaccin';
 
     protected $primaryKey = 'id_vaccin';

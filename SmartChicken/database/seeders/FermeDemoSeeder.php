@@ -29,7 +29,7 @@ class FermeDemoSeeder extends Seeder
         });
 
         // Quelques produits en rupture, pour tester le filtre en_stock
-        Produit::inRandomOrder()->limit(5)->update(['quantity_produit' => 0]);
+        Produit::inRandomOrder()->limit(5)->update(['quantite_produit' => 0]);
 
         // 10 clients avec 3 commandes chacun
         User::factory()->count(10)->avecRole('CLIENT')->create()->each(
